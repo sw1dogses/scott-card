@@ -1,7 +1,7 @@
 // ===== 只需要修改這個檔案 =====
 // 留空的連結，該按鈕會自動隱藏。
 window.CARD = {
-  liffId: "",          // LINE Developers 取得，例：1234567890-AbcdEfgh
+  liffId: "2013433179-9lJrqPci",          // LINE Developers 取得，例：1234567890-AbcdEfgh
   lineUrl: "https://line.me/ti/p/5tePb7DwJW",         // 個人 LINE 加好友連結，例：https://line.me/ti/p/xxxxxxxx
   bookingUrl: "https://lin.ee/VeSug0G",  // 官方 LINE，預約諮詢
   phone: "+886 932-278-576",        // 手機，例：0912-345-678
