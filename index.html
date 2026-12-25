@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鍾亞衛 Scott 電子名片</title>
+<meta property="og:title" content="鍾亞衛 Scott｜芯誠智策 電子名片">
+<meta property="og:description" content="點開即可分享與交換名片">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#F3F0EF;color:#2A2626;font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.6}
+main{max-width:1000px;margin:auto;padding:20px 0 48px}
+h1{font-size:22px;margin:0 16px 4px}p{margin:0 16px 16px}
+.act{margin:0 16px 20px;display:flex;flex-wrap:wrap;gap:12px}
+button{font:inherit;font-weight:700;min-height:50px;border-radius:10px;border:0;padding:0 14px;background:#A31D31;color:#fff;cursor:pointer;flex:1 1 160px;max-width:340px}
+button.sub{background:#fff;color:#7C1424;border:1.5px solid #7C1424}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #00A9A5;outline-offset:2px}
+#msg,#msg2{margin:0 16px 16px;padding:12px 14px;background:#fff;border-left:4px solid #A31D31}
+#cards{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 16px;scroll-snap-type:x proximity}
+.bubble{flex:0 0 300px;border-radius:17px;overflow:hidden;background:#fff;scroll-snap-align:center}
+.bubble a{color:inherit;text-decoration:none}
+form button{max-width:none}form{margin:0 16px;max-width:460px;display:grid;gap:14px}label{display:grid;gap:4px;font-weight:600}
+input{font:inherit;padding:11px 12px;border:1px solid #A89E9C;border-radius:8px;background:#fff;min-width:0}
+</style></head><body><main>
+<section id="share"><h1>鍾亞衛 Scott 電子名片</h1><p>選擇 LINE 好友或群組，名片會直接傳到聊天室。</p>
+<div id="msg" role="status" hidden></div>
+<div class="act"><button id="send">分享名片</button><button id="toReply" class="sub">回傳名片給 Scott</button></div>
+<div id="cards"></div></section>
+<section id="reply" hidden><h1>回傳您的名片</h1><p>填好後選擇 Scott，名片會以您的身分傳給他。資料只存在您的手機，不會上傳到任何伺服器。</p>
+<div id="msg2" role="status" hidden></div>
+<form id="f"><label>姓名（必填）<input name="name" required maxlength="40" autocomplete="name"></label>
+<label>公司<input name="company" maxlength="60" autocomplete="organization"></label>
+<label>職稱<input name="title" maxlength="40" autocomplete="organization-title"></label>
+<label>手機<input name="phone" type="tel" maxlength="20" autocomplete="tel"></label>
+<label>Email<input name="email" type="email" maxlength="80" autocomplete="email"></label>
+<label>備註<input name="note" maxlength="100"></label>
+<button>選擇 Scott 並送出</button></form></section>
+</main>
+<script src="config.js"></script><script src="card.js"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+const C = window.CARD, $ = id => document.getElementById(id);
+const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+const demo = !C.liffId;
+let ready = false;
+function say(t) { for (const id of ["msg", "msg2"]) { $(id).hidden = !t; $(id).textContent = t; } }
+
+// 頁面預覽：把 Flex JSON 畫成近似畫面
+const SZ = { xxs: 11, xs: 13, sm: 14, md: 16, lg: 19, xl: 22, xxl: 29 }, GAP = { xs: 2, sm: 4, md: 8, lg: 12, xl: 16 };
+function draw(n, gap, horiz) {
+  const u = n.action && n.action.uri, e = document.createElement(n.type === "image" ? "img" : u ? "a" : "div"), s = e.style;
+  if (u) { e.href = u; }
+  const m = n.margin ? GAP[n.margin] : gap; if (m) s[horiz ? "marginLeft" : "marginTop"] = m + "px";
+  if (n.type === "image") { e.src = n.url; e.alt = ""; s.display = "block"; s.aspectRatio = n.aspectRatio.replace(":", "/"); s.width = n.size === "full" ? "100%" : n.size; s.flex = "none"; }
+  if (n.type === "text") { e.textContent = n.text; s.color = n.color; s.fontSize = SZ[n.size] + "px"; s.lineHeight = 1.4; s.textAlign = n.align || ""; if (n.weight) s.fontWeight = 700; if (!n.wrap) { s.whiteSpace = "nowrap"; s.overflow = "hidden"; s.textOverflow = "ellipsis"; } if (horiz) s.flex = n.flex || 1; }
+  if (n.type === "box") {
+    s.display = "flex"; s.flexDirection = n.layout === "vertical" ? "column" : "row"; s.alignItems = n.alignItems || (n.layout === "baseline" ? "baseline" : "stretch");
+    s.position = n.position || "relative"; s.background = n.backgroundColor || ""; s.padding = n.paddingAll || ""; s.borderRadius = n.cornerRadius || "";
+    if (n.borderWidth) s.border = n.borderWidth + " solid " + n.borderColor;
+    s.height = n.height || ""; s.justifyContent = n.justifyContent || ""; s.top = n.offsetTop || ""; s.bottom = n.offsetBottom || ""; s.left = n.offsetStart || ""; s.right = n.offsetEnd || "";
+    n.contents.forEach((c, i) => e.append(draw(c, i ? GAP[n.spacing] || 0 : 0, n.layout !== "vertical")));
+  }
+  return e;
+}
+for (const b of buildCard(C, base, demo).contents.contents) { const d = document.createElement("div"); d.className = "bubble"; d.append(draw(b.body, 0, false)); $("cards").append(d); }
+
+async function pick(message, done) {
+  if (!ready) return say(demo ? "預覽模式：請先在 config.js 填入 LIFF ID，才能分享。" : "LINE 尚未連線完成，請稍候再試。");
+  if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href });
+  if (!liff.isApiAvailable("shareTargetPicker")) return say("目前環境無法分享。請用手機 LINE 開啟，並確認後台已啟用 shareTargetPicker。");
+  try {
+    const r = await liff.shareTargetPicker([message], { isMultiple: true });
+    say(r ? done : "");
+  } catch (e) { say("分享失敗：" + (e.message || e.code)); }
+}
+const share = () => pick(buildCard(C, base, false), "名片已送出。");
+function showReply() { $("share").hidden = true; $("reply").hidden = false; scrollTo(0, 0); }
+$("send").onclick = share; $("toReply").onclick = showReply;
+const f = $("f");
+try { const o = JSON.parse(localStorage.getItem("myCard") || "{}"); for (const k in o) if (f.elements[k]) f.elements[k].value = o[k]; } catch (e) {}
+f.onsubmit = ev => {
+  ev.preventDefault();
+  const d = {}; new FormData(f).forEach((v, k) => d[k] = v.trim());
+  if (!d.name) return say("請填寫姓名。");
+  try { localStorage.setItem("myCard", JSON.stringify(d)); } catch (e) {}
+  pick(buildReply(d), "您的名片已送出，謝謝。");
+};
+(async () => {
+  let mode = new URLSearchParams(location.search).get("m");
+  if (mode === "reply") showReply();
+  if (demo) return say("預覽模式：尚未填入 LIFF ID，分享功能暫不能使用。");
+  if (!window.liff) return say("LINE 元件載入失敗，請檢查網路後重新開啟。");
+  try {
+    await liff.init({ liffId: C.liffId, withLoginOnExternalBrowser: true }); ready = true;
+    mode = new URLSearchParams(location.search).get("m");
+    if (mode === "reply") showReply(); else if (mode === "share" && liff.isInClient()) share();
+  } catch (e) { say("LINE 連線失敗：" + (e.message || e.code)); }
+})();
+</script></body></html>
